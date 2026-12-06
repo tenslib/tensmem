@@ -1,0 +1,50 @@
+[package]
+name = "tensmem"
+version = "0.11.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Memory for tensors: CPU RAM and GPU VRAM buffers behind one type, memory-mapped files, the list of devices."
+license = "MIT OR Apache-2.0"
+authors = ["Nick Reynolds (goldnode)"]
+repository = "https://github.com/tenslib/tensmem"
+keywords = ["memory", "mmap", "gpu", "cuda", "tensor"]
+categories = ["memory-management", "hardware-support"]
+readme = "README.md"
+
+# docs.rs shows the `cuda` feature's API too.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = []
+# NVIDIA GPUs: the `backend::cuda` module, tensmath-cuda's GPU memory as Buffers. It needs no CUDA toolkit to
+# build and no GPU to run: the driver's library is opened at run time, and a machine without one simply has no
+# `cuda:N` device.
+cuda = ["dep:tensmath-cuda"]
+
+[dependencies]
+# Memory-mapped files. Model weights are often larger than we want to copy, so the CPU path reads
+# them straight from the page cache. memmap2 is the maintained cross-platform wrapper around
+# mmap(2) / MapViewOfFile.
+memmap2 = "0.9"
+# Derives std::error::Error and Display for our error enum, so each variant's message sits next to it.
+thiserror = "2"
+# The GPU itself, for the `cuda` feature: the driver, its memory, copies and kernels.
+tensmath-cuda = { version = "0.2.1", optional = true }
+
+# posix_fadvise, so that the page cache can drop the parts of a mapped file that are no longer needed
+# (memmap2 already depends on libc).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+missing_safety_doc = "deny"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
