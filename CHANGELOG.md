@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1
+
+- Built on tensmath-cuda 0.2.7 (was 0.2.2), for the libraries that use the two together: its kernels for 4-bit
+  NVFP4 and MXFP4 weights, faster prompts and long replies. No change to this crate's API.
+
 ## 0.11.0
 
 The first public release.

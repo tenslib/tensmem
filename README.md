@@ -75,7 +75,7 @@ The comment standard is in [COMMENTING.md](COMMENTING.md). Every public item is 
 
 ## Licence
 
-Copyright (c) 2026 goldnode and contributors.
+Copyright (c) 2026 Nick Reynolds (goldnode) and contributors.
 
 Licensed under either of
 
