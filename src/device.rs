@@ -28,14 +28,17 @@ pub enum DeviceKind {
     Cpu,
     /// The memory of an NVIDIA GPU, used through the CUDA driver.
     Cuda,
+    /// An Apple GPU, through Metal: on Apple silicon it shares the Mac's memory with the CPU.
+    Metal,
 }
 
 impl DeviceKind {
-    /// The lower-case name used in device strings: `"cpu"` or `"cuda"`.
+    /// The lower-case name used in device strings: `"cpu"`, `"cuda"` or `"metal"`.
     pub fn name(self) -> &'static str {
         match self {
             DeviceKind::Cpu => "cpu",
             DeviceKind::Cuda => "cuda",
+            DeviceKind::Metal => "metal",
         }
     }
 }
@@ -103,7 +106,7 @@ impl fmt::Display for DeviceId {
 impl FromStr for DeviceId {
     type Err = MemError;
 
-    /// Parses `cpu`, `cpu:0`, `cuda` (meaning `cuda:0`) or `cuda:<n>`. Case is ignored.
+    /// Parses `cpu`, `cpu:0`, `cuda` (meaning `cuda:0`), `cuda:<n>`, `metal` or `metal:<n>`. Case is ignored.
     fn from_str(text: &str) -> Result<Self, Self::Err> {
         let lower = text.trim().to_ascii_lowercase();
         let (kind_text, ordinal_text) = match lower.split_once(':') {
@@ -113,6 +116,7 @@ impl FromStr for DeviceId {
         let kind = match kind_text {
             "cpu" => DeviceKind::Cpu,
             "cuda" => DeviceKind::Cuda,
+            "metal" => DeviceKind::Metal,
             _ => return Err(MemError::BadDeviceName(text.to_string())),
         };
         let ordinal = match ordinal_text {
@@ -194,6 +198,8 @@ mod tests {
         assert_eq!("cpu".parse::<DeviceId>().unwrap(), DeviceId::CPU);
         assert_eq!("CPU:0".parse::<DeviceId>().unwrap(), DeviceId::CPU);
         assert_eq!("cuda".parse::<DeviceId>().unwrap(), DeviceId::new(DeviceKind::Cuda, 0));
+        assert_eq!("Metal:0".parse::<DeviceId>().unwrap(), DeviceId::new(DeviceKind::Metal, 0));
+        assert_eq!(DeviceId::new(DeviceKind::Metal, 0).to_string(), "metal:0");
         assert_eq!("cuda:3".parse::<DeviceId>().unwrap().to_string(), "cuda:3");
     }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.3
+
+- `DeviceKind::Metal` (`metal`, `metal:<n>`): an Apple GPU named as a device, for the errors and placements of the
+  libraries that compute on it. tensmem has no backend for it: on Apple silicon its memory is the Mac's, which those
+  libraries manage.
+- Built on tensmath-cuda 0.2.9 (was 0.2.8), which builds with tensmath 0.1.4.
+
 ## 0.11.2
 
 - Built on tensmath-cuda 0.2.8 (was 0.2.7), which can say whether the driver is compiling kernels, for a program

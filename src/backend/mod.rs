@@ -120,6 +120,11 @@ pub fn backend_for(device: DeviceId) -> Result<Arc<dyn MemoryBackend>> {
             device,
             reason: "this program was built without NVIDIA GPU support (the `cuda` feature)".to_string(),
         }),
+        // An Apple GPU's memory is the Mac's: the libraries that compute on it manage their own buffers.
+        DeviceKind::Metal => Err(MemError::DeviceUnavailable {
+            device,
+            reason: "this library manages no memory of an Apple GPU".to_string(),
+        }),
     }
 }
 

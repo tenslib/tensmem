@@ -104,9 +104,9 @@ dependencies = [
 
 [[package]]
 name = "tensmath"
-version = "0.1.2"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7c5d2c4ec21ad3d5da0935131b8431f2fb355c199961d82dbb89bef5c6d5d14"
+checksum = "cabb47cbaf21db53374dfc65a7d22364d4a4744bbcfa31be8d870ced5c4ab93d"
 dependencies = [
  "half",
  "libc",
@@ -115,9 +115,9 @@ dependencies = [
 
 [[package]]
 name = "tensmath-cuda"
-version = "0.2.8"
+version = "0.2.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d936c8273c9c81cf5c78b5a45d18519018b1a616040ac50e28493072b0df2505"
+checksum = "e29e8758a01b565c616ea67de8994f13872625f1c8dd619a5e2c74fe78760680"
 dependencies = [
  "half",
  "libloading",
@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "tensmem"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "libc",
  "memmap2",
