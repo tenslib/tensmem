@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- Built on tensmath-cuda 0.3.0 (was 0.2.9), which tensmem re-exports (`tensmem::tensmath_cuda`): breaking for a program
+  that uses those types through tensmem. tensmath-cuda 0.3.0 builds with tensmath 0.2.0 (Q4_1 and Q5_1 in the fast mode)
+  and recovers from a full GPU in more of its working allocations. Nothing else in tensmem changed.
+
 ## 0.11.3
 
 - `DeviceKind::Metal` (`metal`, `metal:<n>`): an Apple GPU named as a device, for the errors and placements of the
