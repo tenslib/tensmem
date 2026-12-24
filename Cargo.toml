@@ -30,7 +30,7 @@ memmap2 = "0.9"
 # Derives std::error::Error and Display for our error enum, so each variant's message sits next to it.
 thiserror = "2"
 # The GPU itself, for the `cuda` feature: the driver, its memory, copies and kernels.
-tensmath-cuda = { version = "0.3.0", optional = true }
+tensmath-cuda = { version = "0.3.1", optional = true }
 
 # posix_fadvise, so that the page cache can drop the parts of a mapped file that are no longer needed
 # (memmap2 already depends on libc).

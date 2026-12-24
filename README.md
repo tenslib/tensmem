@@ -1,26 +1,22 @@
 # tensmem
 
-Memory for tensors: the bytes a program computes with, on the CPU or on a GPU, behind one buffer type. tensmem
-allocates memory, maps files read-only, and copies to and from each device. It knows nothing about models,
-element types or file formats, so any project can use it on its own.
+Memory for programs that work with big blocks of numbers, on the processor or an NVIDIA graphics card.
 
-One of the [tenslib](https://github.com/tenslib) libraries for running language models in Rust.
+It's one of the [tenslib](https://github.com/tenslib) libraries, a spare time project I started to learn how language models work.
+It works on its own too. It knows nothing about models, so you can use it for anything.
 
-- **One buffer type:** a `Buffer` is a block of bytes on one device (CPU RAM, a mapped file, a GPU's memory), with
-  bounds-checked access. Code that receives one does not need to know how the memory was obtained.
-- **Mapped files:** a file of any size as a read-only CPU buffer, loaded by the operating system page by page, with
-  hints for the parts that will be read soon or are no longer needed.
-- **Devices:** names (`cpu`, `cuda:0`), the list of devices present (with each GPU's memory, and the CPU's memory
-  and any container limit on Linux), and a `MemoryBackend` for each: allocate, upload, download, copy.
-- **GPUs are optional:** without features there is no GPU code and no GPU dependency. The `cuda` feature adds NVIDIA
-  GPUs; it needs no CUDA toolkit to build, and a program built with it still runs on a machine without a GPU.
-- **A safe API:** `unsafe` code is confined to two modules, each block with its reason. One hazard no library can
-  remove: a file must not be changed by another program while it is mapped (see `mmap`).
+- **One type for all of it:** a `Buffer` is a block of bytes. It can be ordinary memory, a file, or memory on a graphics card, and
+  the code using it doesn't need to know which.
+- **Files as memory:** a file of any size can be used as a read-only buffer. The system loads the parts you touch, and you can tell
+  it which parts you'll want soon or have finished with.
+- **A list of devices,** with how much memory each has. On Linux that includes any limit your container has.
+- **Graphics cards are optional:** turn on the `cuda` feature if you want them. You don't need the CUDA toolkit, and the program
+  still runs on a computer without a card.
 
 ```toml
 [dependencies]
-tensmem = "0.11"                                      # CPU memory and mapped files
-# tensmem = { version = "0.11", features = ["cuda"] } # with NVIDIA GPUs
+tensmem = "0.12"                                      # CPU memory and mapped files
+# tensmem = { version = "0.12", features = ["cuda"] } # with NVIDIA GPUs
 ```
 
 ```rust
@@ -33,45 +29,36 @@ cpu.upload(b"hello", &mut buffer, 0)?;
 assert_eq!(buffer.host_range(0, 5)?, b"hello");
 ```
 
-| module | what it gives you |
+| Module | What's in it |
 |---|---|
-| `device` | device names (`cpu`, `cuda:0`) and the list of devices present |
-| `buffer` | `Buffer`: a block of bytes on one device |
-| `backend` | `MemoryBackend`: allocate, upload, download and copy on a device |
-| `mmap` | map a file read-only and use it as a CPU buffer; hints for parts of it (read soon, no longer needed) |
+| `device` | device names (`cpu`, `cuda:0`) and the list of what you have |
+| `buffer` | `Buffer`, a block of bytes on one device |
+| `backend` | `MemoryBackend`: allocate, upload, download and copy |
+| `mmap` | files as buffers |
 
-## NVIDIA GPUs
+## NVIDIA cards
 
-With the `cuda` feature (`backend::cuda`), GPU memory is one more kind of `Buffer`, and `cuda:N` devices are
-listed and have a `MemoryBackend`. The GPU itself (the driver, its memory, copies, queues and kernels) is
-[tensmath-cuda](https://github.com/tensmath/tensmath-cuda)'s `driver`, which the feature brings in:
+With the `cuda` feature, a card's memory is just another kind of `Buffer`:
 
-- `backend_for(cuda:0)` gives the GPU's `MemoryBackend`: allocate, upload, download, copy and clear GPU memory as
-  `Buffer`s. `CudaBackend::open(0)` gives the same as its own type.
-- `Buffer::gpu` gives the tensmath-cuda `GpuBuffer` inside a GPU buffer, to hand to its kernels; `CudaBackend::gpu`
-  gives the GPU itself, for streams, events and page-locking host memory (a mapped file too). tensmath-cuda is
-  re-exported as `tensmem::tensmath_cuda`, so the two always match.
-- `list_devices` lists the GPUs after the CPU, with free memory, compute capability, multiprocessor count, clock
-  and theoretical memory bandwidth.
-- tensmath-cuda's errors convert into `MemError`, the GPU named as a device (`cuda:0`).
+- `backend_for(cuda:0)` gives you the card's `MemoryBackend`. `CudaBackend::open(0)` is the same thing as its own type.
+- `list_devices` includes the cards, with their free memory, compute capability, multiprocessor count, clock and memory bandwidth.
+- `Buffer::gpu` and `CudaBackend::gpu` give you what's underneath, if you want to run kernels on it. That part is
+  [tensmath-cuda](https://github.com/tensmath/tensmath-cuda), which you can also reach as `tensmem::tensmath_cuda`, so the versions
+  always match.
+- Its errors turn into `MemError`, which names the card (`cuda:0`).
 
-The NVIDIA driver's own library (`libcuda`) is opened at run time; on a machine without it there is simply no
-`cuda:N` device.
+If there's no NVIDIA driver, there's simply no `cuda` device in the list. Other makes of card could be added as more backends.
 
-The `MemoryBackend` trait and `DeviceKind` are designed so that more GPU vendors can be added to the crate as
-further backend modules.
+## One thing to watch out for
 
-## Checks
+Don't let another program change a file while you have it mapped. No library can protect you from that one: `mmap` explains why.
 
-```bash
-make check      # fmt, clippy, docs and tests, without and with the `cuda` feature
-```
+Apart from two modules, there's no `unsafe` code, and each `unsafe` block says why it's all right.
 
-CI runs the same for each push and pull request, on Linux and macOS. The GPU tests skip themselves, with a note, on
-a machine that has no NVIDIA GPU. It needs Rust 1.99 or later.
+## Working on it
 
-The comment standard is in [COMMENTING.md](COMMENTING.md). Every public item is documented, and every
-`unsafe` block explains why it is sound.
+`make check` runs everything: formatting, clippy, docs and tests. You need Rust 1.99 or later. How comments are written is in
+[COMMENTING.md](COMMENTING.md). The graphics card tests skip themselves if you don't have one.
 
 ## Licence
 
